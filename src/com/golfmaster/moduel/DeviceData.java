@@ -99,7 +99,9 @@ public abstract class DeviceData {
 	public static final String PUSH_CAUSE_P7 = "桿面開放，擊球點位於球的內側";
 	public static final String PUSH_SUGGEST_P7 = "擊球時，左手腕維持固定，注意擊球點位置";
 	
-	public static final String PUSH_SLICE = "Push Slice 右拉右曲球";
+	public static final String PUSH_SLICE = "Push Slice 右推右曲球";
+	// ⚠️ 資料庫 expert.expert_trajectory 裡的舊寫法，⛔ 只給頁面辨認舊紀錄（選球路動畫），⛔ 不要拿來寫入
+	public static final String PUSH_SLICE_LEGACY = "Push Slice 右拉右曲球";
 	public static final String PUSH_SLICE_TRAJECTORY = "出球方向往目標右側之後再更往右曲之大右曲球(P7觸球時桿面過開，且揮桿軌跡由內往外但少於桿面角度，球會往右飛，然後再更向右曲)"; // 6.Push
 	public static final String PUSH_SLICE_CAUSE_P2_3 = "上桿(P2~3)時，角度過於平緩，手腕過度內收，未保持適當角度，肩或腰旋轉過度";
 	public static final String PUSH_SLICE_SUGGEST_P2_3 = "上桿(P2~3)時，左手腕維持固定，腰部減少轉動";
@@ -110,7 +112,9 @@ public abstract class DeviceData {
 	public static final String PUSH_SLICE_CAUSE_P7 = "桿面開放，擊球點位於球的內側";
 	public static final String PUSH_SLICE_SUGGEST_P7 = "擊球時，左手腕維持固定，注意擊球點位置";
 	
-	public static final String PUSH_HOOK = "(Push)Hook 右拉左曲球";
+	public static final String PUSH_HOOK = "(Push)Hook 右推左曲球";
+	// ⚠️ 資料庫 expert.expert_trajectory 裡的舊寫法，⛔ 只給頁面辨認舊紀錄（選球路動畫），⛔ 不要拿來寫入
+	public static final String PUSH_HOOK_LEGACY = "(Push)Hook 右拉左曲球";
 	public static final String PUSH_HOOK_TRAJECTORY = "出球方向往目標線右側之後再往左曲之左曲球(P7 觸球時桿面打開軌跡由內向外，但桿面角度小於揮桿路徑)";
 //	public static final String PUSH_HOOK_CAUSE = "上桿往內側，然後再由內側透過手腕的翻轉使球往左旋。有時為了修正由外往內的揮桿路徑會刻意打出這種球來調整感覺，但做過頭的話很難控球，因為球落地會滾動太多，不容易控制距離。";
 //	public static final String PUSH_HOOK_SUGGEST = "上桿時維持軸心，P2時桿身平行於雙腳之平行線，保持桿面角度，P2至P4胸椎充分旋轉，下桿時於P3重心往左，左半身帶領的同時，P5至P6右肩和右手肘維持外旋，左手腕在P5.5時屈曲，維持手腕角度過球，轉身至P10收桿。";

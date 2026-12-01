@@ -207,14 +207,15 @@ String suggestion = result.optString("expert_suggestion", "");
 				'<%= pSystem.DRAW %>', '<%= pSystem.STRAIGHT %>', '<%= pSystem.FADE %>',
 				'<%= pSystemJP.DRAW %>', '<%= pSystemJP.STRAIGHT %>', '<%= pSystemJP.FADE %>'
 			],
-			PUSH_SLICE: ['<%= pSystem.PUSH_SLICE %>', '<%= pSystemJP.PUSH_SLICE %>'],
+			// ⚠️ *_LEGACY：資料庫舊紀錄的寫法（右拉），也要認得，否則舊紀錄沒有動畫
+			PUSH_SLICE: ['<%= pSystem.PUSH_SLICE %>', '<%= pSystem.PUSH_SLICE_LEGACY %>', '<%= pSystemJP.PUSH_SLICE %>'],
 			PULL_HOOK: ['<%= pSystem.PULL_HOOK %>', '<%= pSystemJP.PULL_HOOK %>'],
 			PULL_GROUP: [
 				'<%= pSystem.PULL %>', '<%= pSystem.PULL_SLICE %>',
 				'<%= pSystemJP.PULL %>', '<%= pSystemJP.PULL_SLICE %>'
 			],
 			PUSH_GROUP: [
-				'<%= pSystem.PUSH %>', '<%= pSystem.PUSH_HOOK %>',
+				'<%= pSystem.PUSH %>', '<%= pSystem.PUSH_HOOK %>', '<%= pSystem.PUSH_HOOK_LEGACY %>',
 				'<%= pSystemJP.PUSH %>', '<%= pSystemJP.PUSH_HOOK %>'
 			]
 		};

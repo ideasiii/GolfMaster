@@ -198,7 +198,8 @@ String suggestion = result.optString("expert_suggestion", "");
 														|| trajectory.equals(pSystemJP.DRAW) || trajectory.equals(pSystemJP.STRAIGHT)
 														|| trajectory.equals(pSystemJP.FADE)) {
 													gifName = "Straight_2";
-												} else if (trajectory.equals(pSystem.PUSH_SLICE) || trajectory.equals(pSystemJP.PUSH_SLICE)) {
+												} else if (trajectory.equals(pSystem.PUSH_SLICE) || trajectory.equals(pSystem.PUSH_SLICE_LEGACY)
+														|| trajectory.equals(pSystemJP.PUSH_SLICE)) {
 													gifName = "Pushs_2";
 												} else if (trajectory.equals(pSystem.PULL_HOOK) || trajectory.equals(pSystemJP.PULL_HOOK)) {
 													gifName = "Pullh_2";
@@ -206,6 +207,7 @@ String suggestion = result.optString("expert_suggestion", "");
 														|| trajectory.equals(pSystemJP.PULL) || trajectory.equals(pSystemJP.PULL_SLICE)) {
 													gifName = "Pull_2";
 												} else if (trajectory.equals(pSystem.PUSH) || trajectory.equals(pSystem.PUSH_HOOK)
+														|| trajectory.equals(pSystem.PUSH_HOOK_LEGACY)
 														|| trajectory.equals(pSystemJP.PUSH) || trajectory.equals(pSystemJP.PUSH_HOOK)) {
 													gifName = "Push_2";
 												}

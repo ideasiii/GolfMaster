@@ -377,8 +377,10 @@ function calcBallScore(distance, direction) {
 // 沒對應到的軌跡 → 回 null，讓畫面顯示文字 fallback。
 function resolveTrajectoryImage(traj) {
 	if (!traj) return null;
-	const STRAIGHT = ['Draw 右曲球','Straight 直球','Fade 左曲球','右曲球（ドロー）','直球（ストレート）','左曲球（フェード）'];
-	const PULL_HOOK = ['Pull Hook 左曲球','左曲球（プルフック）'];
+	// ⭐ 直接用 DeviceData／DeviceDataJP 的常數，跟揮桿頁選動畫的分組一致（⛔ 不要再寫死字串）
+	const STRAIGHT = [<%= toJsString(pSystem.DRAW) %>, <%= toJsString(pSystem.STRAIGHT) %>, <%= toJsString(pSystem.FADE) %>,
+		<%= toJsString(pSystemJP.DRAW) %>, <%= toJsString(pSystemJP.STRAIGHT) %>, <%= toJsString(pSystemJP.FADE) %>];
+	const PULL_HOOK = [<%= toJsString(pSystem.PULL_HOOK) %>, <%= toJsString(pSystemJP.PULL_HOOK) %>];
 	if (STRAIGHT.includes(traj))  return '../../page/img/path_straight_5.png';
 	if (PULL_HOOK.includes(traj)) return '../../page/img/platform_pullhook_5.jpg';
 	// TODO: Push / Push Slice / Pull / Push Hook 等其他軌跡類型，加靜態圖後可在此擴充
