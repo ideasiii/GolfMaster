@@ -123,6 +123,29 @@ class ShortTableManager {
     }
 
     /**
+     * 目標距離記在 localStorage：整台瀏覽器共用一個值（11-30 user 定）。
+     * ⚠️ 無痕視窗或關掉網站儲存時 localStorage 會丟例外，讀寫都要包起來；讀不到就回 null，退回預設 50。
+     */
+    static TARGET_STORAGE_KEY = 'shortTargetDistanceYd';
+
+    static readSavedTarget() {
+        try {
+            const n = parseInt(window.localStorage.getItem(ShortTableManager.TARGET_STORAGE_KEY), 10);
+            return (isNaN(n) || n < 1) ? null : n;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    static writeSavedTarget(yd) {
+        try {
+            window.localStorage.setItem(ShortTableManager.TARGET_STORAGE_KEY, String(yd));
+        } catch (e) {
+            /* ⛔ 存不進去也不影響畫圖 */
+        }
+    }
+
+    /**
      * 初始化目標距離輸入框的事件監聽。
      * 當輸入框數值改變時，會更新目標距離並重繪落點分佈圖。
      * @private
@@ -134,7 +157,11 @@ class ShortTableManager {
         this.elements.targetDistanceInput = input; // 將元素參考儲存起來
 
         if (input) {
-            // 從輸入框取得初始值並更新屬性
+            // 先讀這台瀏覽器上次存的目標距離（整台共用一個值），讀不到就用輸入框的預設值
+            const saved = ShortTableManager.readSavedTarget();
+            if (saved !== null) {
+                input.value = saved;
+            }
             this.targetDistanceYd = Number(input.value) || 50;
 
             input.addEventListener('change', () => {
@@ -144,8 +171,9 @@ class ShortTableManager {
                 // 2. 更新輸入框的值 (防止負數或小數點)
                 input.value = newValue;
 
-                // 3. 更新類別屬性
+                // 3. 更新類別屬性，並記在這台瀏覽器（重新整理、重開都保留）
                 this.targetDistanceYd = newValue;
+                ShortTableManager.writeSavedTarget(newValue);
 
                 // 4. 重繪圖表，如果已經有數據的話
                 if (this.currentAnalysisData && this.dispersionChart) {
