@@ -1,0 +1,87 @@
+<%--
+  expert-data-no-record.jspf — 揮桿、切桿、推桿三頁查不到紀錄時的畫面。
+
+  用法（三頁都一樣，放在 processRequest 之後、其他查詢之前）：
+      if (result == null || !result.has("shotdata_id")) {
+          %><%@ include file="expert-data-no-record.jspf" %><%
+          return;
+      }
+
+  兩種畫面：
+  ⭐ 網址只帶 LID（工研院用法）：「等待擊球中…」，每隔 sec 秒（網址參數，預設 15，夾在 5〜600）重新整理，
+     直到這個 LID 有分析好的紀錄。
+     ⚠️ 用定時重新整理，⛔ 不用 latestShotPollManager.js：它看的是 shot_data，
+        分析（expert 表）晚幾秒寫好時只會重載一次，之後就停住。
+  ⭐ 其他（expert 查不到、編號不是數字、網址沒帶參數）：「查無這筆紀錄」，不重新整理。
+
+  ⛔ 主畫面不講原因（主畫面不講系統限制），原因只印在主控台。
+  ⛔ 不接頁首切頁按鈕、不引用 page/ 的 CSS／JS：樣式寫在這裡，三頁的 CSS 都不用動。
+  ⚠️ 這是 static include，變數會跟所在頁面放在同一個方法裡 → 一律用 noRec 開頭，避免撞名。
+  ⚠️ 片段檔要自己宣告 pageEncoding，否則會用 ISO-8859-1 讀，中文變亂碼（同 pdf-modal-fragment.jspf）。
+--%>
+<%@ page pageEncoding="UTF-8" %>
+<%
+String noRecLid = request.getParameter("LID");
+String noRecExpert = request.getParameter("expert");
+// 跟 ExpertData.processRequest 走 LID 查詢的條件一致：沒帶 expert、沒帶 temp、LID 不是空的
+boolean noRecWaiting = noRecExpert == null && request.getParameter("temp") == null
+		&& noRecLid != null && !noRecLid.trim().isEmpty();
+
+int noRecSec = 15;
+try {
+	noRecSec = Math.min(Math.max(Integer.parseInt(request.getParameter("sec")), 5), 600);
+} catch (Exception noRecIgnore) {
+	// 沒帶或看不懂就用預設值
+}
+
+String noRecReason;
+if (noRecWaiting) {
+	noRecReason = "LID=" + noRecLid + " 目前查無已分析的紀錄，" + noRecSec + " 秒後重新整理";
+} else if (noRecExpert != null) {
+	noRecReason = "expert=" + noRecExpert + " 查無紀錄（或編號不是數字）";
+} else {
+	noRecReason = "網址沒有 expert 或 LID 參數";
+}
+%>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>GolfMaster</title>
+	<style>
+		html, body { height: 100%; margin: 0; }
+		body {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			color: #fff;
+			font-family: Arial, Helvetica, sans-serif, "Microsoft JhengHei";
+			background-color: black;
+			background-image: url('../../page/img/background.png');
+			background-size: cover;
+			background-repeat: no-repeat;
+			background-attachment: fixed;
+		}
+		.no-record-title { margin: 0; font-size: 40px; font-weight: bold; letter-spacing: 0.1em; }
+		.no-record-sub { margin: 16px 0 0; font-size: 22px; opacity: 0.75; }
+	</style>
+</head>
+<body>
+	<div>
+<% if (noRecWaiting) { %>
+		<p class="no-record-title">等待擊球中…</p>
+		<p class="no-record-sub">擊球後畫面會自動更新</p>
+<% } else { %>
+		<p class="no-record-title">查無這筆紀錄</p>
+<% } %>
+	</div>
+	<script>
+		console.warn('[expert-data] ' + <%= org.json.JSONObject.quote(noRecReason) %>);
+<% if (noRecWaiting) { %>
+		setTimeout(function () { window.location.reload(); }, <%= noRecSec * 1000 %>);
+<% } %>
+	</script>
+</body>
+</html>

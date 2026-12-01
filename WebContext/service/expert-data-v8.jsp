@@ -21,6 +21,11 @@
 <%
 request.setCharacterEncoding("UTF-8");
 JSONObject result = expertData.processRequest(request);
+// 查不到紀錄（LID 還沒有資料、expert 不存在、網址沒帶參數）→ 改顯示等待／查無畫面，後面都不跑
+if (result == null || !result.has("shotdata_id")) {
+	%><%@ include file="expert-data-no-record.jspf" %><%
+	return;
+}
 Long shot_data_id = result.getLong("shotdata_id");
 // Long shot_data_id = 128069L; // test
 
@@ -186,7 +191,8 @@ String suggestion = result.optString("expert_suggestion", "");
 									</p>
                                     <div class="crop-left">
 										<%
-											if (result.getBoolean("result")) {
+											// ⚠️ expert_p_system 是 NULL 時 ExpertData 不會放 result 這個鍵 → 當作 false
+											if (result.optBoolean("result", false)) {
 												String gifName = "";
 												if (trajectory.equals(pSystem.DRAW) || trajectory.equals(pSystem.STRAIGHT) || trajectory.equals(pSystem.FADE)
 														|| trajectory.equals(pSystemJP.DRAW) || trajectory.equals(pSystemJP.STRAIGHT)

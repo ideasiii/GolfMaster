@@ -36,6 +36,11 @@
 <%
 request.setCharacterEncoding("UTF-8");
 JSONObject result = expertData.processRequest(request);
+// 查不到紀錄（LID 還沒有資料、expert 不存在、網址沒帶參數）→ 改顯示等待／查無畫面，後面都不跑
+if (result == null || !result.has("shotdata_id")) {
+	%><%@ include file="expert-data-no-record.jspf" %><%
+	return;
+}
 Long shot_data_id = result.getLong("shotdata_id");
 
 /* ── 最新一推輪詢的設定（交給 latestShotPollManager.js）────────────────

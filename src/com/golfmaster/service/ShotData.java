@@ -56,11 +56,16 @@ public class ShotData {
 		return strResponse;
 	}
 
+	/*
+	 * ⚠️ queryPlayer 查不到這一桿（shot_data 沒有這一列），或 Player／ClubType／Date 是 NULL 時，
+	 *    回傳的 JSONObject 會少掉那個鍵（org.json put null ＝ 移除）。
+	 *    → 一律用 optString(鍵, null)，少鍵時回傳空的預設值，⛔ 不丟例外。
+	 */
 	public JSONObject processIRITData(Long shot_data_id) {
 		JSONObject jsb = queryPlayer(shot_data_id);
-		String player = jsb.getString("player");
+		String player = jsb.optString("player", null);
 		JSONObject jsonObject = null;
-		if (player != null || !player.isEmpty()) {
+		if (player != null) {
 			jsonObject = queryIRITData(player);
 		}
 		return jsonObject;
@@ -68,10 +73,11 @@ public class ShotData {
 
 	public float[][] processPlayerReq(Long shot_data_id) {
 		JSONObject jsb = queryPlayer(shot_data_id);
-		String player = jsb.getString("player");
-		String ClubType = jsb.getString("ClubType");
-		float[][] playerBallSpeed = null;
-		if (player != null || !player.isEmpty()) {
+		String player = jsb.optString("player", null);
+		String ClubType = jsb.optString("ClubType", null);
+		// ⚠️ 頁面會直接 new JSONArray(這個值)，⛔ 不能回 null；查不到就給全 0（跟 queryBallSpeed 查無資料時一樣）
+		float[][] playerBallSpeed = new float[6][10];
+		if (player != null) {
 			playerBallSpeed = queryBallSpeed(player, shot_data_id, ClubType);
 		}
 
@@ -80,9 +86,9 @@ public class ShotData {
 
 	public float[][] processPlayerReqOld(Long shot_data_id) {
 		JSONObject jsb = queryPlayer(shot_data_id);
-		String player = jsb.getString("player");
-		float[][] playerBallSpeed = null;
-		if (player != null || !player.isEmpty()) {
+		String player = jsb.optString("player", null);
+		float[][] playerBallSpeed = new float[5][10];
+		if (player != null) {
 			playerBallSpeed = queryBallSpeedLastTen(player);
 		}
 
@@ -125,9 +131,13 @@ public class ShotData {
 			maxRecords = 10; // default = 100
 		}
 
-		String player = jsb.getString("player");
-		String clubType = jsb.getString("ClubType");
-		String endDate = jsb.getString("Date");
+		String player = jsb.optString("player", null);
+		String clubType = jsb.optString("ClubType", null);
+		String endDate = jsb.optString("Date", null);
+		// 三個都要有才查得了；少一個就回空字串（頁面本來就會跳過空字串，見 expert-data-v8-short.jsp）
+		if (player == null || clubType == null || endDate == null) {
+			return strResponse;
+		}
 		// test
 		// String player = "Guest.1";
 		// String clubType = "7Iron";
