@@ -112,12 +112,14 @@ class PuttConsistencyManager {
         // 最新一桿不是推桿時（LID 模式下會發生），畫的就是那支球桿的散布 ——
         // 畫面上看不出來，所以在這裡留一行給工程師對。
         if (data) {
-            // 有些模擬器不送球桿種類，整欄存成 '0'；那時撈回來的最近幾筆會混到別支球桿，
-            // 力道軸的尺度就不只是推桿的。畫面上看不出來，所以在這裡講明白。
-            const clubUnknown = (data.clubType === null || data.clubType === undefined
-                || String(data.clubType).trim() === '' || String(data.clubType).trim() === '0');
-            if (clubUnknown) {
-                console.warn('[推桿穩定度] 這一桿沒有球桿種類（模擬器沒送），取樣可能混入其他球桿');
+            // 球桿種類有兩種異常，後端處理不同（PuttingShotData.queryRecentPutts），畫面上都看不出來，所以在這裡講明白：
+            //   空的：後端不撈其他推 → 圖上沒有資料點
+            //   '0' ：當成一般值撈同球員所有 '0' 的紀錄 → 可能混到別支球桿，力道軸的尺度就不只是推桿的
+            const club = (data.clubType === null || data.clubType === undefined) ? '' : String(data.clubType).trim();
+            if (club === '') {
+                console.warn('[推桿穩定度] 這一桿沒有球桿種類，不撈其他推，穩定度圖沒有資料');
+            } else if (club === '0') {
+                console.warn('[推桿穩定度] 這一桿的球桿種類是 \'0\'，取樣可能混入其他球桿');
             }
             console.log('[推桿穩定度] 球桿=' + (data.clubType === null || data.clubType === undefined ? '(不明)' : data.clubType)
                 + '　球員=' + (data.player === null || data.player === undefined ? '(不明)' : data.player)
