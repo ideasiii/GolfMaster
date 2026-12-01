@@ -682,88 +682,8 @@ p.s_content {
 /* =================================================================
  * 8. 響應式設計 (Responsive Design)
  * ================================================================= */
-@media screen and (max-width: 712px) {
-  .c_m {
-    width: 100%;
-    margin: auto;
-  }
-  h1 {
-    font-size: 1.4em;
-    margin-top: 10px;
-  }
-  .row {
-    flex: 100%;
-  }
-  .row2 {
-    margin: 0px 0px 0px 0px;
-    flex: 1;
-    display: flex;
-    flex-wrap: wrap;
-    position: relative;
-    z-index: 1;
-  }
-  .column {
-    flex: 100%;
-  }
-  .column2 {
-    max-width: 100%;
-    flex-wrap: wrap;
-    padding: 0px;
-  }
-  /* 在小螢幕上讓影片和分析欄位都佔滿全部寬度 */
-  .video-column, .analysis-column {
-      flex: 1 1 100%;
-  }
-  .steps {
-    display: flex;
-    border-radius: 10px;
-    padding: 0px 20px;
-  }
-  .step {
-    padding: 4px 0px;
-  }
-  .step_title {
-    font-size: 0.8em;
-    font-weight: bold;
-  }
-  .step_4 {
-    font-size: 0.8em;
-  }
-  p.title {
-    font-size: 1.4em;
-    color: #00A9BC;
-    font-weight: bold;
-    padding: 10px;
-  }
-  .aanalysisSection {
-    background-color: #222222;
-  }
-  p.s_content {
-    padding: 10px;
-    font-size: 1.2em;
-    color: white;
-  }
-  .f_content {
-    text-align: center;
-    border: #00A9BC solid 1px;
-    flex-wrap: wrap;
-    padding: 10px;
-  }
-  .psystemSection {
-    flex-wrap: wrap;
-  }
-  .box {
-    width: 100%;
-  }
-  .suggestion {
-    padding: 0px;
-  }
-  .vertical-image {
-    width: 100%;
-    flex-wrap: wrap;
-    margin: 0px;
-  }
-}
+/* 原本 712px 以下的手機排法已拿掉（12-01 user 定，清單第 13、18 項）：任何寬度都用電腦版排法，
+ * 由 page/js/headerNavManager.js 等比縮小（下限 0.45，再小就用捲軸）。舊內容在 git 歷史裡。 */
 
 /* =================================================================
  * 9. 未使用或已棄用樣式 (Unused or Deprecated Styles)
@@ -933,4 +853,37 @@ h1 {
     right: 16px;
     margin-left: 0;
     z-index: 9999;
+}
+
+/* =================================================================
+ * 版面縮放與對齊（清單第 13 項，12-01 定：固定畫布等比縮放）
+ * 這三頁是照固定 1240 寬的畫布設計的展示畫面，縮放由 page/js/headerNavManager.js 處理：
+ *   比例 = min(1, 視窗寬 / 畫布寬, 視窗高 / 畫布高)，只縮不放，用 transform: scale() 套在 .c_m（⛔ 不要用 zoom，原因見 JS 註解）。
+ * 這裡只管對齊：
+ *   ‧ 一律靠上（原本上下置中，直立或比 16:9 高的視窗會整塊偏下；內容比視窗高時上方會被切掉、捲不回來）。
+ *   ‧ 左右用 safe center：放得下就置中，放不下就從左邊開始，不會被切到捲不回來。
+ * 手機版排法已停用（12-01）：任何寬度都由 JS 縮放，比例下限 0.45，再小就用捲軸。
+ * 三支 CSS（GM08_3、GM08_short、GM08_putt）這段要保持一樣。
+ * ================================================================= */
+body {
+    justify-content: flex-start;
+    align-items: safe center;
+}
+
+/* 揮桿頁雷達圖外框固定成實際大小 300×300（12-01）。
+ * 外框原本沒有固定大小、跟著圖撐開：縮放（transform）時 Chart.js 第一次量到的是縮小後的尺寸，
+ * 外框跟著變小，就停在那個大小（Chrome、Firefox 都一樣；1080 直立量到 226、608 直立只剩 71）。
+ * 不縮放時量到的本來就是 300×300，所以一律套用不改變畫面。
+ * ⚠️ 兩條規則選同一個外框、設同樣大小，⛔ 不要合併成一條（逗號合寫時，舊瀏覽器看不懂 :has() 會整條丟掉）：
+ *   1. :has() —— 新版瀏覽器用；就算 JSP 結構改了，只要 canvas 還直接放在外框裡就選得到。
+ *   2. 結構選法 —— 給不支援 :has() 的舊版（:has() 要 Chrome 105+；平板 Galaxy Tab S3 是 Chrome 101，12-01 實機發現）。
+ *      依賴 expert-data-v8.jsp 的結構：.aanalysisSection > .row2 底下，彈道分數那格（.image_v_trajectory）旁邊的 div 裡的 div。
+ *      ⚠️ 改那一段 JSP 結構時要一起改這條。 */
+div:has(> #radarChart) {
+    width: 300px;
+    height: 300px;
+}
+.aanalysisSection > .row2 > div:not(.image_v_trajectory) > div {
+    width: 300px;
+    height: 300px;
 }

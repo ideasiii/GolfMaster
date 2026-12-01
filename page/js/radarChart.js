@@ -191,6 +191,11 @@ function initializeRadarChart(radarChartElement, userShotData, expertLevels, opt
                     legend: {
                         labels: {
                             // Configuration for the legend labels ('本次擊球', '擊球歷程')
+                            // 12-01：平板（Android）中文字型比較寬，兩個圖例在 300 寬放不下一行、會上下堆疊。
+                            // ⚠️ 隱藏的第三組資料（label 空白、固定刻度用）在圖例裡也佔一格透明色塊，要濾掉；
+                            //    色塊從預設 40 縮成 24，多留空間給字型較寬的裝置。
+                            filter: item => item.text !== '',
+                            boxWidth: 24,
                             color: _themeText,
                             font: { size: 16, family: "'Arial', sans-serif", weight: 'bold' }
                         }
