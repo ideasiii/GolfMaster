@@ -218,6 +218,9 @@ public class CallLlmAdviseAPI {
                 return "";
             }
 
+            // 注意：下面用 getXxx 讀，任何一個欄位缺少或是 null 都會丟例外，整份統計回空字串（LLM 收不到擊球統計）。
+            // ShortGameData 的輸出若改成某些欄位可能是 null（例如總距離是 0 時的滾動比），這裡要一起改成 optXxx。
+            // 總距離是 0 時，ShortGameData 目前把飛行佔比當成 100%，avg_carry_ratio、avg_roll_ratio 會是 100、0，不是量到的值。
             jsonObject.put("club_type", analShotDataJson.getString("club_type"));
             jsonObject.put("total_shots", analShotDataJson.getInt("total_shots"));
             jsonObject.put("analyzed_shots", analShotDataJson.getInt("analyzed_shots"));

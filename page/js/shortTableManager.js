@@ -37,7 +37,9 @@ class ShortTableManager {
             avgSourceKey: 'avg_roll_ratio', // 平均滾動比
             // 取整數
             formatter: (value) => (value !== undefined && value !== null ? Math.round(value) + ' %' : 'N/A'),
-            isPair: true
+            isPair: true,
+            // 總距離是 0 時，後端把飛行佔比當成 100%，滾動比會變成 0%，不是量到的值
+            naWhenZero: { current: 'curr_total_yd', avg: 'avg_total_yd' }
         },
         // 水平偏差
         {
@@ -295,16 +297,21 @@ class ShortTableManager {
                 const avgElement = this.elements[`${config.id}Avg`];
 
                 // 更新當前數值
+                const naWhenZero = config.naWhenZero || {};
                 const currentRawValue = data[config.currentSourceKey];
                 if (currentElement) {
-                    const formattedCurrent = config.formatter(currentRawValue, data);
+                    const formattedCurrent = (naWhenZero.current && data[naWhenZero.current] === 0)
+                        ? 'N/A'
+                        : config.formatter(currentRawValue, data);
                     currentElement.textContent = formattedCurrent;
                 }
 
                 // 更新平均數值
                 const avgRawValue = data[config.avgSourceKey];
                 if (avgElement) {
-                    const formattedAvg = config.formatter(avgRawValue, data);
+                    const formattedAvg = (naWhenZero.avg && data[naWhenZero.avg] === 0)
+                        ? 'N/A'
+                        : config.formatter(avgRawValue, data);
                     avgElement.textContent = formattedAvg;
                 }
 

@@ -215,7 +215,7 @@ if (useLLM != null && useLLM.equals("true")) {
 					<div id="shotDataPanel" class="data-panel">
 						<button class="motion-toggle-btn" onclick="toggleMotionPanel()" title="切換顯示">&#x21C4;</button>
 						<div class="card">
-							<div class="title">距離</div>
+							<div class="title">飛行距離</div>
 							<div class="unit">yards</div>
 							<div id="val-distance" class="number">--</div>
 						</div>

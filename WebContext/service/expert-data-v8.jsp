@@ -281,7 +281,7 @@ String suggestion = result.optString("expert_suggestion", "");
 				<%-- 擊球數據面板 --%>
 				<div id="shotDataPanel" class="data-panel">
 					<div class="card">
-						<div class="title">距離</div>
+						<div class="title">飛行距離</div>
 						<div class="unit">yards</div>
 						<div id="val-distance" class="number">--</div>
 					</div>
@@ -429,7 +429,7 @@ String suggestion = result.optString("expert_suggestion", "");
 			'backSpin': shotResultData[4][0],
 			'avgBsp': shotResultData[4][1],
 			'launchDirection': shotResultData[5][0],
-			'smachfact': Math.round((shotResultData[0][0] / shotResultData[1][0]) * 100) / 100,
+			'smachfact': (shotResultData[1][0] > 0) ? Math.round((shotResultData[0][0] / shotResultData[1][0]) * 100) / 100 : null,
 		};
 
 		// const ballSpeedLevel = getBallSpeedLevel(ballSpeed);
