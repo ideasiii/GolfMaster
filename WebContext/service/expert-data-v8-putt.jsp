@@ -248,7 +248,7 @@ JSONObject puttAnalysis = puttingData.processPutting(shot_data_id);
 						<div class="card">
 							<div class="title">推桿距離</div>
 							<div class="unit">ft</div>
-							<div class="number" data-card-key="distToPinFt">--</div>
+							<div class="number" data-card-key="puttDistFt">--</div>
 						</div>
 						<div class="card">
 							<div class="title">出球方向</div>

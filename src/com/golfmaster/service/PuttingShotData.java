@@ -86,6 +86,7 @@ public class PuttingShotData {
 	 *
 	 * shotCards：影片下方的擊球數據卡片（推桿距離、出球方向、發射角度、擊球效率）。
 	 *   ⭐ 原始量測值照搬，欄位是 NULL 或查不到這一推就是 null，頁面顯示「--」。
+	 *   · 推桿距離 puttDistFt ＝ TotalDistFt（推了多遠），單位呎。
 	 *   ⚠️ 出球方向與發射角度的 0 是合法值（桿面正、球貼地出去），⛔ 不可以當成沒有值。
 	 *   ⚠️ 球速⛔ 不在卡片裡：同一個數字⛔ 不可以在畫面上出現兩次。
 	 *
@@ -95,7 +96,8 @@ public class PuttingShotData {
 	 *     **恰好等於桿面角**的數字卻被標成「面路差」，⛔ 不報錯、⛔ 畫面完全正常。
 	 *   · 桿面角 ClubAngleFace —— LID 1000 那 100 筆推桿整欄是 0。
 	 *   · 桿頭速度 ClubHeadSpeed —— LID 1000 那 100 筆推桿整欄是 120。
-	 *   · 總距離、飛行距離 —— 推桿的滾動是模擬器依草皮假設算的，⛔ 不是量到的。
+	 *   · 飛行距離 CarryDistFt —— 推桿的球幾乎不飛（E6 約 0.3 呎）。
+	 *   · 離洞距離 DistToPinFt —— 擊球後球停下的位置到洞的距離，不是推了多遠。
 	 *
 	 * @param shot_data_id 這一推的 shot_data.id（⛔ 不是網址的 ?expert=）
 	 */
@@ -112,7 +114,7 @@ public class PuttingShotData {
 		}
 
 		JSONObject cards = new JSONObject();
-		cards.put("distToPinFt", numberOrNull(shot == null ? null : shot.distToPinFt));
+		cards.put("puttDistFt", numberOrNull(shot == null ? null : shot.totalDistFt));
 		cards.put("launchDirection", numberOrNull(shot == null ? null : shot.launchDirection));
 		cards.put("launchAngle", numberOrNull(shot == null ? null : shot.launchAngle));
 		// ⚠️ LID 1000 目前每一筆都是 1.33（桿頭速度固定 120 時的值），照模擬器給的顯示

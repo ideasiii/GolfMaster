@@ -13,7 +13,7 @@
 
 /* 卡片的小數位數。⛔ 值⛔ 不另外換算，只在顯示時取位數。 */
 const PUTT_SHOT_CARD_DIGITS = {
-    distToPinFt: 1,
+    puttDistFt: 1,
     launchDirection: 1,
     launchAngle: 1,
     smashFactor: 2,
@@ -39,7 +39,7 @@ class PuttShotDataManager {
     }
 
     /**
-     * @param {Object} cards {distToPinFt, launchDirection, launchAngle, smashFactor}，
+     * @param {Object} cards {puttDistFt, launchDirection, launchAngle, smashFactor}，
      *                       沒有值的那一格是 null；查不到這一推時整包可以是 null
      */
     setCards(cards) {
