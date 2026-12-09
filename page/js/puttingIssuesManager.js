@@ -783,9 +783,17 @@ class PuttingIssuesManager {
     renderIssues(items) {
         if (!this.tabsEl || !this.panelEl) return;
         this.items = items || [];
+        this.tabItems = this.items;
+
+        // 擊球結果分頁：是推桿才有，固定放最左邊。
+        // 沒有推桿影片結果時，標籤列只有這一個分頁。
+        const shotItem = this.buildShotItem(this.data && this.data.shotAdvice);
+        if (shotItem) {
+            this.tabItems = [shotItem].concat(this.hasVideoResult() ? this.items : []);
+        }
 
         // 沒有判定結果（查不到、或判定模組沒跑）→ 一行，⛔ 不接原因
-        if (this.items.length === 0) {
+        if (!shotItem && this.items.length === 0) {
             this.tabsEl.innerHTML = '';
             this.tabsEl.classList.add('hidden-element');
             this.panelEl.innerHTML = '<div class="putt-na-all">' + PUTT_NOT_ANALYZED_TEXT + '</div>';
@@ -796,7 +804,7 @@ class PuttingIssuesManager {
         const allNa = this.items.length > 0 && this.items.every(function (it) {
             return it.state === 'na';
         });
-        if (allNa) {
+        if (!shotItem && allNa) {
             this.tabsEl.innerHTML = '';
             this.tabsEl.classList.add('hidden-element');
             this.panelEl.innerHTML = '<div class="putt-na-all">'
@@ -807,7 +815,7 @@ class PuttingIssuesManager {
 
         const dot = { issue: '●', normal: '○', na: '⊘' };
         let tabs = '';
-        this.items.forEach(function (it, idx) {
+        this.tabItems.forEach(function (it, idx) {
             tabs += '<button type="button" class="putt-issue-tab state-' + it.state + '"'
                 + ' data-index="' + idx + '">'
                 // ⚠️ 標籤用短名（跟詳細數值面板那六個分頁同一套稱呼），
@@ -834,15 +842,217 @@ class PuttingIssuesManager {
             });
         });
 
-        // ⚠️⚠️ 退路寫在這一端（§4.8.4）：pickDefaultOpen() 沒有候選時回 null，
-        //    而這個版面一次只顯示一類 → 一個都不選會讓內容區整塊空白。
-        //    ⭐ 那時改選排序後的第一個，⛔ 不可以真的一個都不選。
-        //    ⛔ 不要把這個退路搬進 pickDefaultOpen()：那個函式的回傳值是
-        //       「候選」的語意，schema 那邊要引用。
+        if (shotItem) {
+            this.openDefaultWithShotItem(shotItem);
+            return;
+        }
+
+        // pickDefaultOpen() 沒挑到分頁時打開排在第一個的，內容區才不會空白。
         if (this.items.length > 0) {
             const picked = this.pickDefaultOpen(this.items);
             this.showItem(picked === null ? 0 : picked);
         }
+    }
+
+    /* =================================================================
+     * 擊球結果分頁（只用擊球數據的推桿判斷，後端 PuttingShotData.processPuttShotAdvice()）
+     *
+     * 標記：偏了 ●、很好 ○、兩項都不判 ⊘（不顯示文字）。
+     * 沒有推桿影片結果（查不到判定，或五類全部判不出來）時，標籤列只有這一個分頁。
+     * 預設打開：這個分頁有結果就打開它；⊘ 時照影片分頁原本的規則。
+     * ================================================================= */
+
+    /** 有推桿影片結果：至少一類判得出來。 */
+    hasVideoResult() {
+        return this.items.length > 0 && this.items.some(function (it) { return it.state !== 'na'; });
+    }
+
+    /** 不是推桿（或沒有判斷結果）回 null。 */
+    buildShotItem(advice) {
+        if (!advice || advice.status !== 'putt') return null;
+        const state = { off: 'issue', good: 'normal', none: 'na' }[advice.verdict] || 'na';
+        return {
+            key: 'shot_result',
+            title: '擊球結果',
+            short: '擊球結果',
+            state: state,
+            isShot: true,
+            advice: advice,
+        };
+    }
+
+    /** 影片判出問題的類別，照 classifyAndSort() 的順序取前兩個，例：「〔站姿〕、〔球位〕」。沒有就回空字串。 */
+    videoIssueTabsText() {
+        return this.items
+            .filter(function (it) { return it.state === 'issue'; })
+            .slice(0, 2)
+            .map(function (it) { return '〔' + (it.short || it.title) + '〕'; })
+            .join('、');
+    }
+
+    /**
+     * 有推桿影片結果時，擊球結果小卡在現象後面接哪一句引導句（放「建議」那一列）。
+     * 擊球偏了、影片判出問題：列出影片判出問題的分頁，說動作需調整。
+     * 擊球偏了、影片都正常：請先檢查架桿對準。
+     * 擊球很好、影片判出問題：列出影片判出問題的分頁，說動作可再調整。
+     * 擊球很好、影片也正常，或沒有影片結果：回 null，照沒有影片時的寫法。
+     * @returns {{situation:string, text:string}|null} situation 是給「狀態」分頁看的說明
+     */
+    shotGuide(item) {
+        if (!item || !item.isShot || item.state === 'na' || !this.hasVideoResult()) return null;
+        const guide = item.advice.videoGuide || {};
+        const tabs = this.videoIssueTabsText();
+        const off = item.state === 'issue';
+        if (off && tabs) {
+            return { situation: '擊球偏了、影片判出問題',
+                text: String(guide.offWithIssue || '').replace('{tabs}', tabs) };
+        }
+        if (off) {
+            return { situation: '擊球偏了、影片都正常', text: guide.offNoIssue || '' };
+        }
+        if (tabs) {
+            return { situation: '擊球很好、影片判出問題',
+                text: String(guide.goodWithIssue || '').replace('{tabs}', tabs) };
+        }
+        return null;
+    }
+
+    /** 主畫面是否顯示擊球結果的內容（給影片下方「卡片 ⇄ 回饋」決定預設顯示回饋）。 */
+    shotResultShown() {
+        const shot = this.buildShotItem(this.data && this.data.shotAdvice);
+        return !!shot && shot.state !== 'na';
+    }
+
+    /** 有擊球結果分頁時預設打開哪一個（標籤列已經畫好）。 */
+    openDefaultWithShotItem(shotItem) {
+        if (shotItem.state !== 'na') {
+            this.showItem(0);
+            return;
+        }
+        if (this.hasVideoResult()) {
+            // 擊球結果是 ⊘：照影片分頁原本的規則挑，索引要跳過最左邊的擊球結果
+            const picked = this.pickDefaultOpen(this.items);
+            this.showItem((picked === null ? 0 : picked) + 1);
+            return;
+        }
+        // 沒有影片結果、擊球結果也是 ⊘：不打開分頁，內容區照原本的一行字
+        const line = this.items.length === 0 ? PUTT_NOT_ANALYZED_TEXT : this.naAllText();
+        this.panelEl.innerHTML = '<div class="putt-na-all">' + this.esc(line) + '</div>';
+    }
+
+    /** 擊球結果小卡的內容：出球／原因／建議三列，不顯示數值。 */
+    buildShotBody(it) {
+        const self = this;
+        const mark = { issue: '●', normal: '○', na: '⊘' }[it.state] || '';
+        let html = '<div class="p_de_title_container">'
+            + '<span class="p_de_title">'
+            + '<span class="state-mark state-' + it.state + '">' + mark + '</span>'
+            + this.esc(it.title) + '</span></div>';
+        if (it.state === 'na') return html;
+
+        const advice = it.advice;
+        html += this.buildShotRow('出球', [advice.phenomenon], 'p_de_posture');
+
+        const guide = this.shotGuide(it);
+        if (guide) {
+            html += this.buildShotRow('建議', [guide.text], 'p_de_re');
+            return html;
+        }
+        if (advice.cause) html += this.buildShotRow('原因', [advice.cause], 'p_de_re');
+        const tips = (advice.tips || []).map(function (t) { return t.text; });
+        if (tips.length) html += self.buildShotRow('建議', tips, 'p_de_re');
+        return html;
+    }
+
+    buildShotRow(label, lines, valueClass) {
+        const self = this;
+        const body = lines
+            .filter(function (s) { return !!s; })
+            .map(function (s) { return '<span class="putt-shot-line">' + self.esc(s) + '</span>'; })
+            .join('');
+        if (!body) return '';
+        return '<p class="p_de_content">'
+            + '<span class="p_de_label">' + this.esc(label) + '</span>'
+            + '<span class="' + valueClass + '">' + body + '</span>'
+            + '</p>';
+    }
+
+    /**
+     * 〔詳細數值〕「狀態」分頁的「擊球結果」那一段。
+     * 不是推桿、查不到、程式出錯也列出來，開發者才看得出系統有沒有出問題。
+     * @returns {Array} [{key, val}]
+     */
+    buildShotStatusRows() {
+        const advice = this.data && this.data.shotAdvice;
+        const rows = [];
+        const add = function (key, val) { rows.push({ key: key, val: val }); };
+        if (!advice) {
+            add('推桿判斷', '沒有資料');
+            return rows;
+        }
+
+        const statusText = {
+            putt: advice.detectPath === 'declared'
+                ? '是（球桿欄 Putter）'
+                : '是（低速、低出球角度，依擊球數據推測為推桿）',
+            not_putt: '否（不符合推桿條件）',
+            no_ball_speed: '無法判斷（球速是空值或不大於 0）',
+            not_found: '無法判斷（查不到這一推的擊球數據）',
+            error: '發生錯誤：' + (advice.message || ''),
+        }[advice.status];
+        add('推桿判斷', statusText || ('未知狀態 ' + advice.status));
+
+        const input = advice.input;
+        if (input) {
+            const show = function (v) { return (v === null || v === undefined) ? '空值' : String(v); };
+            add('判斷用的數值', '球桿 ' + show(input.clubType) + '、球速 ' + show(input.ballSpeed)
+                + '、出球角度 ' + show(input.launchAngle) + '、出球方向 ' + show(input.launchDirection));
+        }
+        if (advice.lid !== undefined || advice.normalizer) {
+            add('機台', 'LID ' + (advice.lid === null ? '空值' : advice.lid) + ' → ' + (advice.normalizer || ''));
+        }
+        if (advice.status !== 'putt') return rows;
+
+        const gradeText = { good: '好', fair: '普通', needs_work: '需加強' };
+        const reasonText = {
+            missing: '空值',
+            over_limit: '超過合理範圍，當作讀錯',
+            zero_or_negative: '0 以下',
+            club_putter_mode: 'WindRider 選 Putter',
+        };
+        const notGraded = function (reason) { return '不判（' + (reasonText[reason] || reason || '') + '）'; };
+        const dir = input ? input.launchDirection : null;
+        add('出球方向', advice.directionGrade === 'not_graded'
+            ? notGraded(advice.directionReason)
+            : gradeText[advice.directionGrade]
+                + ((advice.directionGrade !== 'good' && typeof dir === 'number') ? (dir > 0 ? '（偏右）' : '（偏左）') : ''));
+        add('出球角度', advice.launchGrade === 'not_graded'
+            ? notGraded(advice.launchReason)
+            : (advice.launchGrade === 'needs_work' ? '偏高' : gradeText[advice.launchGrade]));
+        add('建議代碼', advice.code);
+        add('挑到的建議', (advice.tips || []).length
+            ? advice.tips.map(function (t) { return t.pool + ' 第 ' + (t.index + 1) + ' 條'; }).join('、')
+            : '沒有');
+
+        const shotItem = this.buildShotItem(advice);
+        if (!this.hasVideoResult()) {
+            add('影片結果', shotItem.state === 'na' ? '沒有' : '沒有 → 顯示原因與建議');
+        } else {
+            const guide = this.shotGuide(shotItem);
+            const tabs = this.videoIssueTabsText();
+            let videoText = '有';
+            if (guide) {
+                videoText = '有，' + guide.situation + (tabs ? '，請看' + tabs : '');
+            } else if (shotItem.state !== 'na') {
+                videoText = '有，擊球很好、影片也正常，照沒有影片時的寫法';
+            }
+            add('影片結果', videoText);
+        }
+
+        (advice.items || []).forEach(function (item) {
+            add(item.title + '是什麼', item.what + item.effect);
+        });
+        return rows;
     }
 
     /**
@@ -860,7 +1070,7 @@ class PuttingIssuesManager {
     }
 
     showItem(index) {
-        const it = this.items[index];
+        const it = (this.tabItems || this.items)[index];
         if (!it) return;
 
         this.tabsEl.querySelectorAll('.putt-issue-tab').forEach(function (b) {
@@ -908,6 +1118,7 @@ class PuttingIssuesManager {
      *      不適用那一欄放的是 **Core 給的 na_text**，⛔ 兩者都不是新編的。
      */
     buildBody(it) {
+        if (it && it.isShot) return this.buildShotBody(it);
         const self = this;
         const mark = { issue: '●', normal: '○', na: '⊘' }[it.state] || '';
 

@@ -648,6 +648,15 @@ video {
     color: #ffffff;
     word-break: break-word;
 }
+/* 「狀態」分頁的段落標題：擊球結果、影片分析 */
+.putt-status-section {
+    color: #00A9BC;
+    font-weight: bold;
+    padding: 8px 0 2px 0;
+}
+.putt-status-section:first-child {
+    padding-top: 0;
+}
 .putt-status-note {
     margin-top: 8px;
     padding: 8px 10px;
@@ -951,6 +960,10 @@ video {
     white-space: normal;
     overflow-wrap: break-word;
     color: #333;
+}
+/* 擊球結果小卡：一格有兩條建議時各佔一行 */
+.putt-shot-line {
+    display: block;
 }
 
 /* ⭐ 「▶ 看這一段」——⛔ 這不是裝飾，是「碰球界標找錯」唯一的現場檢查手段（§2.6）。

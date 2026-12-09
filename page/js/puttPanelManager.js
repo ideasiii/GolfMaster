@@ -376,6 +376,13 @@ function buildPuttStatusGroup(input) {
         }).join('、');
     };
 
+    // 擊球結果（只用擊球數據的推桿判斷）放最上面，後面才是影片分析
+    if (Array.isArray(o.shotRows)) {
+        rows.push({ section: '擊球結果' });
+        o.shotRows.forEach(function (r) { rows.push(r); });
+        rows.push({ section: '影片分析' });
+    }
+
     const h = o.header;
     if (h) {
         if (h.status) add('判定狀態', h.status + (h.reason ? '（' + h.reason + '）' : ''));
@@ -678,6 +685,10 @@ class PuttPanelManager {
             + '</div>';
 
         (group.rows || []).forEach(function (r) {
+            if (r.section) {
+                html += '<div class="putt-status-section">' + this.esc(r.section) + '</div>';
+                return;
+            }
             html += '<div class="putt-status-row">'
                 + '<span class="status-key">' + this.esc(r.key) + '</span>'
                 + '<span class="status-val">' + this.esc(r.val) + '</span>'

@@ -83,6 +83,9 @@ String sideDemoView = puttVideos.getString("sideDemoView");
 // ⛔ 球速算不出來或不可信時那個鍵不存在（⛔ 不是填 "—"、⛔ 不是填 0）→ JS 讓整列不出現。
 JSONObject puttValues = puttingShotData.processPuttValues(shot_data_id);
 
+// 只用擊球數據的推桿判斷（是不是推桿、出球方向與出球角度、建議），頁面打開時算，結果不存
+JSONObject puttShotAdvice = puttingShotData.processPuttShotAdvice(shot_data_id);
+
 // 推桿穩定度圖：同一個 Player、同一支球桿的最近幾推
 int puttConsistencyMaxRecords = 10;         // 撈幾推
 boolean puttConsistencySameLidOnly = false; // true：只撈同一個 LID
@@ -453,6 +456,8 @@ JSONObject puttAnalysis = puttingData.processPutting(shot_data_id);
 		const sideAnalyzReady = <%= sideAnalyzReady %>;
 		// 球速（沒有這個鍵＝不顯示）、球速不顯示的原因、擊球數據卡片
 		const puttValuesData = <%= puttValues.toString() %>;
+		// 只用擊球數據的推桿判斷結果（擊球結果分頁、詳細數值的狀態分頁）
+		const puttShotAdviceData = <%= puttShotAdvice.toString() %>;
 		// 界標兩欄的原始字串（正面與側面各一份）、判定物件（沒有判定結果是 null）
 		const puttAnalysisData = <%= puttAnalysis.toString() %>;
 		// 播的是不是這一推自己的影片；false＝退回示範影片，那一支的幀號跟這一推對不上
@@ -552,7 +557,10 @@ JSONObject puttAnalysis = puttingData.processPutting(shot_data_id);
 			});
 			puttPanelManager.setValues(values);
 
-			const issuesBase = Object.assign({}, PUTT_ISSUES_EMPTY_DATA, { tips: <%= puttTips.toString() %> });
+			const issuesBase = Object.assign({}, PUTT_ISSUES_EMPTY_DATA, {
+				tips: <%= puttTips.toString() %>,
+				shotAdvice: puttShotAdviceData,
+			});
 			const issuesData = applyPuttJudgement(issuesBase, puttAnalysisData.issues);
 			// ⚠️⚠️ 界標列、跳段、狀態分頁⛔ 一定吃同一份 derived（含收桿停在片尾的旗標）
 			const derived = applyPuttFinishFlag(phases, issuesData.issues);
@@ -571,7 +579,9 @@ JSONObject puttAnalysis = puttingData.processPutting(shot_data_id);
 
 			issuesData.phases = Object.assign({ onset: derived.onset, trust: derived.trust }, derived.phases);
 			puttIssuesManager.render(issuesData);
-			puttShotData.showDefault(puttJudgementComplete(issuesData.header));
+			// 影片判定完成，或擊球結果有內容 → 影片下方預設顯示回饋
+			puttShotData.showDefault(puttJudgementComplete(issuesData.header)
+				|| puttIssuesManager.shotResultShown());
 
 			const summary = puttIssuesManager.buildDetailSummary();
 			puttPanelManager.setDetail(Object.assign({
@@ -583,6 +593,7 @@ JSONObject puttAnalysis = puttingData.processPutting(shot_data_id);
 					marksFromDemo: sources.marksFromDemo,
 					tips: summary.tips,
 					classes: summary.classes,
+					shotRows: puttIssuesManager.buildShotStatusRows(),
 				}),
 			}, summary.groups));
 		}

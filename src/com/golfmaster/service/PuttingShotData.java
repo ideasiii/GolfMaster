@@ -40,6 +40,7 @@ import org.json.JSONObject;
 
 import com.golfmaster.common.DBUtil;
 import com.golfmaster.common.Logs;
+import com.golfmaster.moduel.putt.PuttShotAdvisor;
 
 public class PuttingShotData {
 
@@ -159,6 +160,36 @@ public class PuttingShotData {
 		}
 		result.put("shots", list);
 		return result;
+	}
+
+	/**
+	 * 只用擊球數據的推桿判斷（是不是推桿、出球方向與出球角度的等級、建議）。
+	 * 頁面打開時算，結果不存。規則在 com.golfmaster.moduel.putt.PuttShotAdvisor。
+	 *
+	 * status：putt、not_putt、no_ball_speed（球速是空值或不大於 0）、
+	 *         not_found（查不到這一推）、error（程式例外，message 帶錯誤訊息）。
+	 * 其他欄位見 PuttShotAdvisor.Result.toJson()。
+	 *
+	 * @param shot_data_id 這一推的 shot_data.id
+	 */
+	public JSONObject processPuttShotAdvice(Long shot_data_id) {
+		try {
+			PuttShot shot = (shot_data_id == null) ? null : queryThisPutt(shot_data_id);
+			if (shot == null) {
+				JSONObject notFound = new JSONObject();
+				notFound.put("status", "not_found");
+				return notFound;
+			}
+			return PuttShotAdvisor.advise(shot.id, shot.lid, shot.clubType,
+					shot.ballSpeed, shot.launchAngle, shot.launchDirection).toJson();
+		} catch (Exception e) {
+			Logs.log(Logs.EXCEPTION_LOG, e.toString());
+			e.printStackTrace();
+			JSONObject error = new JSONObject();
+			error.put("status", "error");
+			error.put("message", e.toString());
+			return error;
+		}
 	}
 
 	private static Object numberOrNull(Float value) {
