@@ -97,6 +97,9 @@ public final class PuttShotAdvisor {
 
 			PuttShotAdviceText.Shot shotText = PuttShotAdviceText.SHOTS.get(code);
 			json.put("phenomenon", shotText == null ? JSONObject.NULL : shotText.phenomenon);
+			// 有推桿影片結果時頁面改顯示這一句；這個代碼沒有時是 null，頁面照用 phenomenon
+			json.put("phenomenonVideo", shotText == null || shotText.phenomenonVideo == null
+					? JSONObject.NULL : shotText.phenomenonVideo);
 			json.put("cause", shotText == null || shotText.cause == null ? JSONObject.NULL : shotText.cause);
 
 			JSONArray tipArray = new JSONArray();
@@ -122,6 +125,7 @@ public final class PuttShotAdvisor {
 			JSONObject guide = new JSONObject();
 			guide.put("offWithIssue", PuttShotAdviceText.VIDEO_GUIDE.get(PuttShotAdviceText.GUIDE_OFF_WITH_ISSUE));
 			guide.put("offNoIssue", PuttShotAdviceText.VIDEO_GUIDE.get(PuttShotAdviceText.GUIDE_OFF_NO_ISSUE));
+			guide.put("launchNoIssue", PuttShotAdviceText.VIDEO_GUIDE.get(PuttShotAdviceText.GUIDE_LAUNCH_NO_ISSUE));
 			guide.put("goodWithIssue", PuttShotAdviceText.VIDEO_GUIDE.get(PuttShotAdviceText.GUIDE_GOOD_WITH_ISSUE));
 			json.put("videoGuide", guide);
 			return json;
@@ -242,6 +246,10 @@ public final class PuttShotAdvisor {
 	static String adviceCode(String directionGrade, String launchGrade, Float direction) {
 		if (isOff(directionGrade) && WORK.equals(launchGrade)) {
 			return "shot.combo.direction_launch." + sideOf(direction);
+		}
+		if (FAIR.equals(directionGrade) && GOOD.equals(launchGrade)) {
+			// 方向稍微偏而且出球角度好：現象句先講滾動不錯
+			return "shot.direction." + FAIR + "." + sideOf(direction) + ".launch_good";
 		}
 		if (isOff(directionGrade)) {
 			return "shot.direction." + directionGrade + "." + sideOf(direction);

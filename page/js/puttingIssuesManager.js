@@ -892,9 +892,11 @@ class PuttingIssuesManager {
 
     /**
      * 有推桿影片結果時，擊球結果小卡在現象後面接哪一句引導句（放「建議」那一列）。
-     * 擊球偏了、影片判出問題：列出影片判出問題的分頁，說動作需調整。
-     * 擊球偏了、影片都正常：請先檢查架桿對準。
-     * 擊球很好、影片判出問題：列出影片判出問題的分頁，說動作可再調整。
+     * 擊球偏了是指代碼不是 shot.summary.*，只有出球偏高也算。
+     * 擊球偏了、影片判出問題：列出影片判出問題的分頁，說動作再調整（offWithIssue）。
+     * 只有出球偏高、影片都正常：檢查架桿時雙手（launchNoIssue）。
+     * 其他擊球偏了、影片都正常：檢查瞄準線和桿面（offNoIssue）。
+     * 擊球很好、影片判出問題：列出影片判出問題的分頁，說動作還可以更好（goodWithIssue）。
      * 擊球很好、影片也正常，或沒有影片結果：回 null，照沒有影片時的寫法。
      * @returns {{situation:string, text:string}|null} situation 是給「狀態」分頁看的說明
      */
@@ -906,6 +908,9 @@ class PuttingIssuesManager {
         if (off && tabs) {
             return { situation: '擊球偏了、影片判出問題',
                 text: String(guide.offWithIssue || '').replace('{tabs}', tabs) };
+        }
+        if (off && item.advice.code === 'shot.launch.needs_work') {
+            return { situation: '只有出球偏高、影片都正常', text: guide.launchNoIssue || '' };
         }
         if (off) {
             return { situation: '擊球偏了、影片都正常', text: guide.offNoIssue || '' };
@@ -951,7 +956,9 @@ class PuttingIssuesManager {
         if (it.state === 'na') return html;
 
         const advice = it.advice;
-        html += this.buildShotRow('出球', [advice.phenomenon], 'p_de_posture');
+        // 有推桿影片結果、而且這個代碼有影片版的現象句時，改顯示影片版（動作問題以影片分頁為準）
+        const phenomenon = (this.hasVideoResult() && advice.phenomenonVideo) ? advice.phenomenonVideo : advice.phenomenon;
+        html += this.buildShotRow('出球', [phenomenon], 'p_de_posture');
 
         const guide = this.shotGuide(it);
         if (guide) {
